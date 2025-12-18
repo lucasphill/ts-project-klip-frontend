@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #eeeeee;
+  background-image:     
+    /* Retângulo roxo - 15 graus */
+    linear-gradient(20deg, rgba(94, 164, 191, 0.05) 0%, rgba(94, 164, 191, 0.15) 20%, transparent 10.5%),
+    
+    /* Losango vermelho - 75 graus */
+    linear-gradient(75deg, rgba(108, 197, 217, 0.05) 0%, rgba(108, 197, 217, 0.2) 30%, transparent 5.5%),
+    
+    /* Trapézio amarelo - -30 graus */
+    linear-gradient(-30deg, 
+      transparent 5%, 
+      transparent 20%, 
+      rgba(255, 68, 0, 0.2) 20%, 
+      rgba(242, 133, 94, 0.1) 31%, 
+      transparent 30.5%),
+    
+    /* Paralelogramo rosa - -60 graus */
+    linear-gradient(-60deg, 
+      rgba(242, 116, 87, 0.2) 0%, 
+      rgba(242, 116, 87, 0.05) 15%, 
+      transparent 15.5%);
+  
+  background-blend-mode: normal;
+  background-attachment: fixed;
+  background-size: cover;
+  /* font-family: Poppins ,sans-serif; */
+}
+   
+:root {
+  font-family: 'Plus Jakarta Sans', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: oklch(87.1% 0.006 286.286);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import './NewProject.css';
+
+interface NewProjectProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+const NewProject = ({ isOpen, onClose }: NewProjectProps) => {
+    // Estado simples para gerenciar os dados do formulário
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [isRendered, setIsRendered] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+
+    useEffect(() => {
+        if (isOpen) {
+            // ABRINDO: 
+            setIsRendered(true); // 1. Coloca no DOM imediatamente
+            // Pequeno timeout para garantir que o CSS registre o estado inicial (opacity-0, scale-95)
+            // antes de aplicar o estado final (opacity-100, scale-100).
+            setTimeout(() => {
+                setShowModal(true); // 2. Aplica as classes de "aberto" para iniciar a transição
+            }, 10);
+        } else if (!isOpen && showModal) {
+            // FECHANDO:
+            setShowModal(false); // 1. Aplica as classes de "fechado" (inicia a transição CSS)
+            
+            // 2. Espera a transição CSS terminar antes de remover do DOM
+            const timer = setTimeout(() => {
+                setIsRendered(false);
+                // Reseta os campos ao fechar
+                setTitle('');
+                setDescription('');
+            }, TRANSITION_DURATION);
+
+            return () => clearTimeout(timer);
+        }
+    }, [isOpen]);
+
+    if (!isRendered) return null;
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        // Lógica de cadastro da nova tarefa aqui (ex: enviar para uma API)
+        console.log('Nova Tarefa Cadastrada:', { title, description });
+        // Fechar o modal após o cadastro (ou após a confirmação de sucesso)
+        onClose();
+    };
+
+    const TRANSITION_DURATION = 300;
+
+    const overlayClasses = `fixed inset-0 z-50 bg-zinc-800/80 backdrop-blur-sm flex items-center justify-center transition-opacity duration-${TRANSITION_DURATION} ${
+        showModal ? 'opacity-100' : 'opacity-0'}`;
+
+    const modalBodyClasses = `bg-white p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-lg mx-4 
+        transform transition-all duration-${TRANSITION_DURATION} ease-out 
+        ${showModal ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`;
+
+    return (
+        <div
+            id="new-task-overlay"
+            className={overlayClasses}
+            onClick={onClose} // Fechar ao clicar no overlay
+        >
+            {/* 2. CORPO DO MODAL */}
+            {/* O `onClick={(e) => e.stopPropagation()}` impede que o clique no modal feche-o */}
+            <div
+                className={`${modalBodyClasses} p-6 bg-white/70 backdrop-blur-lg rounded-xl shadow-2xl max-w-2xl w-full transform transition-all duration-300 ring-1 ring-white/50`}
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="flex justify-between items-start pb-4 mb-4 border-b border-white/20">
+                    <h2 className="text-xl font-bold text-gray-800 leading-tight">Novo Projeto</h2>
+                    <button
+                        onClick={onClose}
+                        className="text-gray-500 hover:text-red-500 transition-colors p-1 rounded-full"
+                        aria-label="Fechar Modal"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="md:col-span-2">
+                            <label htmlFor="title" className="block text-xs font-semibold uppercase text-gray-600 mb-1 tracking-wider">
+                                Nome do Projeto
+                            </label>
+                            <input
+                                type="text"
+                                id="title"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 border border-white/30 rounded-lg bg-white/80 text-gray-900 placeholder-gray-500 \
+                               focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition-all duration-200"
+                                placeholder="Definir Estratégia de Q3"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end pt-3">
+                        <button
+                            type="submit"
+                            className="px-5 py-2.5 bg-cyan-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 \
+                           hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-100"
+                        >
+                            Adicionar Projeto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default NewProject;
