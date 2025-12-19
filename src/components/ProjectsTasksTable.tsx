@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import NewProject from "./NewProject/NewProject";
 import TableLoader from "./TableLoader/TableLoader";
+import useProjects from "../hooks/useProjects";
 
 interface Project {
     id: number;
@@ -16,39 +17,25 @@ const ProjectProjectsTable = () => {
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [isVisible, setIsVisible] = useState(false);
 
+    const { list: listProjects } = useProjects();
+
+    const reloadProjects = async () => {
+        setIsLoadingData(true);
+        try {
+            const resp = await listProjects();
+            const mapped = (resp || []).map(p => ({ id: p.id as number, title: (p as any).name ?? (p as any).title ?? '', status: '' }));
+            setProjects(mapped);
+            setIsVisible(true);
+        } catch (error) {
+            console.error("Erro ao buscar tarefas:", error);
+            setProjects([]);
+        } finally {
+            setIsLoadingData(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchProjects = async () => {
-            setIsLoadingData(true);
-            try {
-                // const response = await fetch('/api/projects/project-id');
-                // const data = await response.json();
-                
-                // Simulação de delay de rede
-                await new Promise(resolve => setTimeout(resolve, 1500)); 
-                
-                const mockData = [
-                    { id: 1, title: 'Tarefa A', status: 'pendente' },
-                    { id: 2, title: 'Tarefa B', status: 'concluída' },
-                ];
-                
-                setProjects(mockData);
-
-                const timer = setTimeout(() => {
-                    setIsVisible(true);
-                }, 10);
-
-                return () => {
-                    clearTimeout(timer);
-                };
-            } catch (error) {
-                console.error("Erro ao buscar tarefas:", error);
-                setProjects([]);
-            } finally {
-                setIsLoadingData(false);
-            }
-        };
-
-        fetchProjects();
+        reloadProjects();
     }, []);
 
     useEffect(() => {
@@ -74,6 +61,7 @@ const ProjectProjectsTable = () => {
         <NewProject 
             isOpen={isModalOpen} 
             onClose={() => setIsModalOpen(false)} 
+            onCreated={() => reloadProjects()}
         />
         <section className={`bg-zinc-800/80 backdrop-blur-lg md:rounded-2xl pb-6 shadow-lg/30 transition-opacity duration-150 ease-in ${isVisible ? 'opacity-100' : 'opacity-0'}`}> 
             <div className="sm:flex sm:items-center sm:justify-between py-4 px-8">

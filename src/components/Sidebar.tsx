@@ -26,6 +26,23 @@ const Sidebar = () => {
         }
     };
 
+    const [deletingProjectId, setDeletingProjectId] = useState<number | null>(null);
+    const { deleteById } = useProjects();
+
+    const handleDeleteProject = async (projectId: number | string) => {
+        const ok = window.confirm('Deseja realmente excluir este projeto? Essa ação não pode ser desfeita.');
+        if (!ok) return;
+        try {
+            setDeletingProjectId(Number(projectId));
+            await deleteById(String(projectId));
+            await fetchProjects();
+        } catch (error) {
+            console.error('Erro ao excluir projeto', error);
+        } finally {
+            setDeletingProjectId(null);
+        }
+    };
+
   return (
     <>
     <NewTask 
@@ -35,6 +52,7 @@ const Sidebar = () => {
     <NewProject 
         isOpen={isProjectModalOpen} 
         onClose={() => setIsProjectModalOpen(false)} 
+        onCreated={() => fetchProjects()} 
     />
         <aside className="flex flex-col w-full h-screen px-5 py-6 overflow-y-auto rounded-2xl bg-zinc-900/70 backdrop-blur-md shadow-lg/30 hidden md:block">
             {/* <a href="#">
@@ -90,19 +108,26 @@ const Sidebar = () => {
                             <div className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">{emptyMessage}</div>
                         ) : (
                             projectList.map((project) => (
-                                <Link
+                                <div
                                     key={project.id}
-                                    to={`/projetos/${project.id}`}
                                     className="flex items-center justify-between w-full px-3 py-2 text-xs font-medium text-gray-600 transition-colors duration-300 transform rounded-lg dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 dark:hover:text-gray-200 hover:text-gray-700"
                                 >
-                                    <div className="flex items-center gap-x-2 ">
+                                    <Link to={`/projetos/${project.id}`} className="flex items-center gap-x-2">
                                         <span className="w-2 h-2 bg-pink-500 rounded-full"></span>
                                         <span>{project.name}</span>
-                                    </div>
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4 rtl:rotate-180">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                                    </svg>
-                                </Link>
+                                    </Link>
+
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); e.preventDefault(); handleDeleteProject(project.id); }}
+                                        className="p-0.5 hover:bg-gray-100 duration-200 transition-colors text-gray-500 rounded-lg"
+                                        aria-label="Excluir projeto"
+                                        disabled={deletingProjectId === project.id}
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 9l-.75 8.25A1.5 1.5 0 0112 18.75H9.75a1.5 1.5 0 01-1.5-1.5L7.5 9M6 6.75h12M9 6.75V5.25A1.5 1.5 0 0110.5 3.75h3A1.5 1.5 0 0115 5.25v1.5" />
+                                        </svg>
+                                    </button>
+                                </div>
                             ))
                         )}
                     </nav>

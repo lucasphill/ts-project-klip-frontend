@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import './NewProject.css';
+import useProjects from '../../hooks/useProjects';
 
 interface NewProjectProps {
     isOpen: boolean;
     onClose: () => void;
+    onCreated?: (project: any) => void;
 }
 
-const NewProject = ({ isOpen, onClose }: NewProjectProps) => {
+const NewProject = ({ isOpen, onClose, onCreated }: NewProjectProps) => {
     // Estado simples para gerenciar os dados do formulário
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [isRendered, setIsRendered] = useState(false);
     const [showModal, setShowModal] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { add: addProject } = useProjects();
 
     useEffect(() => {
         if (isOpen) {
@@ -40,12 +44,19 @@ const NewProject = ({ isOpen, onClose }: NewProjectProps) => {
 
     if (!isRendered) return null;
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        // Lógica de cadastro da nova tarefa aqui (ex: enviar para uma API)
-        console.log('Nova Tarefa Cadastrada:', { title, description });
-        // Fechar o modal após o cadastro (ou após a confirmação de sucesso)
-        onClose();
+        setIsSubmitting(true);
+        try {
+            const created = await addProject({ name: title });
+            console.log('Projeto criado:', created);
+            if (onCreated) onCreated(created);
+            onClose();
+        } catch (error) {
+            console.error('Erro ao criar projeto:', error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const TRANSITION_DURATION = 300;
@@ -104,10 +115,10 @@ const NewProject = ({ isOpen, onClose }: NewProjectProps) => {
                     <div className="flex justify-end pt-3">
                         <button
                             type="submit"
-                            className="px-5 py-2.5 bg-cyan-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 \
-                           hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-100"
+                            disabled={isSubmitting}
+                            className={`px-5 py-2.5 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-100 ${isSubmitting ? 'bg-gray-400 cursor-wait' : 'bg-cyan-600 hover:bg-blue-700'}`}
                         >
-                            Adicionar Projeto
+                            {isSubmitting ? 'Adicionando...' : 'Adicionar Projeto'}
                         </button>
                     </div>
                 </form>

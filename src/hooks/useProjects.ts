@@ -33,14 +33,14 @@ function useProjects () {
     //     }
     // }
 
-    // const deleteById = async (fileId: string) => {
-    //     try {
-    //         const response = (await apiClient.delete<responseModel<boolean>>(`/Files/${fileId}`));
-    //         return response.data;
-    //     } catch (error) {
-    //         throw error;
-    //     }
-    // }
+    const deleteById = async (projectId: string) => {
+        try {
+            const response = (await apiClient.delete(`/api/v1/projects/${projectId}`));
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    }
 
     //     const deleteByIdAny = async (fileId: string) => {
     //     try {
@@ -82,55 +82,19 @@ function useProjects () {
     //     }
     // }
 
-    // const send = async (formData: FormData, onProgress?: (fileName: string, percent: number) => void): Promise<UploadResponse> => {
-    //     const files = formData.getAll('files') as File[];
-    //     const success: { success: boolean}[] = []
-    //     const uploaded: { fileName: string }[] = [];
-    //     const error: { }[] = [];
-        
-    //     for (const file of files){
-            
-    //         const response = await apiClient.post<responseModel<uploadLinkModel>>('/Files/UploadLink', {
-    //                 fileName: file.name,
-    //                 contentType: file.type,
-    //             },
-    //         );
-
-    //         const url = response.data.data.url;
-    //         const fileId = response.data.data.id;
-
-    //         const sendResponse = await axios.put(url, file, {
-    //             headers: {
-    //             'Content-Type': file.type,
-    //             },
-    //             onUploadProgress: (event: AxiosProgressEvent) => {
-    //             if (event.lengthComputable && onProgress) {
-    //                     if (event.total !== undefined && event.total > 0) {
-    //                     const percent = Math.round((event.loaded / event.total) * 100);
-    //                     onProgress(file.name, percent / 100);
-    //                     }
-    //                 }
-    //             },
-    //         });
-
-    //         if(sendResponse.status == 200){
-    //             const confirmResponse = await apiClient.post<responseModel<string>>(`/Files/${fileId}/ConfirmUpload`)
-    //             // console.log(confirmResponse)
-    //             if(confirmResponse.status == 200){
-    //                 success.push({success: true});
-    //                 uploaded.push({ fileName: file.name });
-    //             }
-    //             success.push({success: false});
-    //             uploaded.push({ fileName: file.name });
-    //             error.push({ error: confirmResponse });
-    //         }
-
-    //     }
-    //     return { success, uploaded, error };
-    // }
+    const add = async (project: {
+        name: string;
+    }) => {
+        try {
+            const response = await apiClient.post<projectModel>('/api/v1/projects/', project);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    };
 
     // return { list, listAll, send, deleteById, downloadById, deleteListById, deleteByIdAny };
-    return { list };
+    return { list, add, deleteById };
 
 }
 

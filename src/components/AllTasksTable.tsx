@@ -7,10 +7,12 @@ import type { taskModel } from "../types/tasksModel";
 import type { projectModel } from "../types/projectsModel";
 import useTasks from "../hooks/useTasks";
 import useProjects from "../hooks/useProjects";
+import NewCustomList from "./NewCustomList/NewCustomList";
 
 const AllTasksTable = () => {
     const [currentDateTime, setCurrentDateTime] = useState(new Date());
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
 
     const [isLoadingData, setIsLoadingData] = useState(true);
     const [isVisible, setIsVisible] = useState(false);
@@ -130,6 +132,10 @@ const AllTasksTable = () => {
                 setEmptyMessage(null);
             }}
         />
+        <NewCustomList
+            isOpen={isCustomModalOpen}
+            onClose={() => setIsCustomModalOpen(false)}
+        />
         <section className={`bg-zinc-900/70 backdrop-blur-lg md:rounded-2xl pb-6 shadow-lg/30 transition-opacity duration-150 ease-in ${isVisible ? 'opacity-100' : 'opacity-0'}`}> 
             <div className="sm:flex sm:items-center sm:justify-between py-4 px-8">
                 <div className="sm:text-left">
@@ -140,7 +146,7 @@ const AllTasksTable = () => {
                 <div className="flex justify-center sm:block sm:items-center">
                     <div className="flex">
                         <button 
-                            onClick={() => console.log('Listar Tasks')} 
+                            onClick={() => setIsCustomModalOpen(true)} 
                             className="
                                 flex items-center justify-center 
                                 px-5 py-2 text-sm tracking-wide text-white 

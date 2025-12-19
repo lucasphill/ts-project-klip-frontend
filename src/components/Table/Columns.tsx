@@ -28,7 +28,12 @@ export const makeColumns = (onDelete: (id: string) => Promise<void>) => {
     {
       accessorKey: 'project',
       header: 'Projeto',
-      cell: info => info.row.original.project_name ?? info.getValue() ?? info.row.original.project_id ?? '-',
+      cell: info => {
+        const name = info.row.original.project_name;
+        const value = info.getValue();
+        const pid = info.row.original.project_id;
+        return name ?? value ?? (pid != null ? String(pid) : '-');
+      },
       size: 200,
     },
     {

@@ -1,5 +1,5 @@
 export type projectModel = {
-    id: string;
+    id: number;
     name: string;
     created_at: string;
 }
